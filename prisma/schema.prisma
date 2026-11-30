@@ -1,0 +1,15 @@
+generator client { provider = "prisma-client-js" }
+datasource db { provider = "postgresql" url = env("DATABASE_URL") }
+model InventorySubmission {
+  id String @id @default(cuid())
+  department String
+  countryOffice String
+  respondentName String
+  position String
+  completedAt DateTime
+  tools Json
+  createdAt DateTime @default(now())
+  @@index([department])
+  @@index([countryOffice])
+  @@index([createdAt])
+}
