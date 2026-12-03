@@ -1,0 +1,18 @@
+/* Listes déroulantes de la page d'identification (département, pays) */
+.auth-card select {
+  display: block;
+  width: 100%;
+  margin-top: 7px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: #0c1726 !important;
+  color: var(--ink) !important;
+  font: 13px var(--font-dm-sans), 'DM Sans', sans-serif;
+  cursor: pointer;
+  color-scheme: dark;
+}
+.auth-card select:focus { outline: none; border-color: #80a9f4 !important; box-shadow: 0 0 0 3px #3978e822; }
+.auth-card select:invalid, .auth-card select.placeholder { color: #718198 !important; }
+.auth-card select option { background: #0c1726; color: #edf3fb; }
+.auth-card select option[value=''] { color: #718198; }

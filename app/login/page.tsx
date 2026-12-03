@@ -3,6 +3,8 @@ import Image from 'next/image';
 import { useRef, useState } from 'react';
 import { Turnstile, type TurnstileInstance } from '@marsidev/react-turnstile';
 import { useSiteKey } from '@/lib/useSiteKey';
+import { COUNTRIES, DEPARTMENTS, isCountry, isDepartment } from '@/lib/lists';
+import './login.css';
 
 export default function Login() {
   const { loading: keyLoading, siteKey: SITE_KEY } = useSiteKey();
@@ -18,8 +20,12 @@ export default function Login() {
   async function enter() {
     setError('');
     const profile = { name: name.trim(), department: department.trim(), country: country.trim(), position: position.trim() };
-    if (Object.values(profile).some(v => v.length < 2)) {
-      setError('Veuillez renseigner votre nom, votre département, votre pays et votre fonction (2 caractères minimum chacun).');
+    if (profile.name.length < 2 || profile.position.length < 2) {
+      setError('Veuillez renseigner votre nom et votre fonction (2 caractères minimum chacun).');
+      return;
+    }
+    if (!isDepartment(profile.department) || !isCountry(profile.country)) {
+      setError('Veuillez sélectionner votre département et votre pays dans les listes.');
       return;
     }
     if (SITE_KEY && !captcha) {
@@ -54,8 +60,18 @@ export default function Login() {
         <h1>Avant toute chose, veuillez vous identifier.</h1>
         <p className="identification-intro">Renseignez vos informations personnelles et professionnelles afin d’associer votre déclaration à votre département. Elles ne pourront plus être modifiées sur le formulaire.</p>
         <label>Nom et prénom<input value={name} onChange={e => setName(e.target.value)} placeholder="Ex. : Marie Dupont" autoComplete="name" maxLength={120} /></label>
-        <label>Département<input value={department} onChange={e => setDepartment(e.target.value)} placeholder="Votre département" maxLength={120} /></label>
-        <label>Pays<input value={country} onChange={e => setCountry(e.target.value)} placeholder="Ex. : Cameroun" autoComplete="country-name" maxLength={120} /></label>
+        <label>Département
+          <select value={department} onChange={e => setDepartment(e.target.value)} className={department ? '' : 'placeholder'} required>
+            <option value="">Sélectionnez votre département</option>
+            {DEPARTMENTS.map(d => <option key={d} value={d}>{d}</option>)}
+          </select>
+        </label>
+        <label>Pays
+          <select value={country} onChange={e => setCountry(e.target.value)} className={country ? '' : 'placeholder'} autoComplete="country-name" required>
+            <option value="">Sélectionnez votre pays</option>
+            {COUNTRIES.map(c => <option key={c} value={c}>{c}</option>)}
+          </select>
+        </label>
         <label>Fonction / Poste<input value={position} onChange={e => setPosition(e.target.value)} placeholder="Votre fonction" maxLength={120} /></label>
         {SITE_KEY && (
           <div className="captcha-box">

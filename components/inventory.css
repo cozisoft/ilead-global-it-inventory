@@ -1,0 +1,46 @@
+/* Page d'inventaire : texte plus grand et lisible.
+   La taille se règle avec les boutons « A » (data-size : sm | md | lg | xl). */
+.inventory-content { --fs-base: 16px; --fs-small: 13.5px; --fs-cell: 16px; --fs-head: 14px; font-size: var(--fs-base); }
+.inventory-content[data-size='sm'] { --fs-base: 14px; --fs-small: 12.5px; --fs-cell: 14px; --fs-head: 12.5px; }
+.inventory-content[data-size='lg'] { --fs-base: 18px; --fs-small: 15px; --fs-cell: 18px; --fs-head: 15.5px; }
+.inventory-content[data-size='xl'] { --fs-base: 20px; --fs-small: 16.5px; --fs-cell: 20px; --fs-head: 17px; }
+
+/* Titres et textes */
+.inventory-content .page-heading h1 { font-size: calc(var(--fs-base) * 1.75); }
+.inventory-content .page-heading p { font-size: var(--fs-base); line-height: 1.55; }
+.inventory-content .eyebrow { font-size: var(--fs-small); }
+.inventory-content .breadcrumb { font-size: var(--fs-small); }
+.inventory-content .panel h2 { font-size: calc(var(--fs-base) * 1.15); }
+.inventory-content .panel-title p, .inventory-content .submit-panel p, .inventory-content .locked-note,
+.inventory-content .row-count, .inventory-content .table-footer span, .inventory-content .required,
+.inventory-content .captcha-note, .inventory-content .status { font-size: var(--fs-small); }
+.inventory-content .step { width: 36px; height: 36px; font-size: var(--fs-small); }
+
+/* Identification */
+.inventory-content .meta-grid label { font-size: var(--fs-base); }
+.inventory-content .meta-grid input { font-size: var(--fs-base); padding: 12px 14px; }
+
+/* Tableau de saisie */
+.inventory-content .table-wrap { max-height: 72vh; }
+.inventory-content table { font-size: var(--fs-cell); width: max-content; min-width: 100%; }
+.inventory-content th { font-size: var(--fs-head); padding: 14px 12px; min-width: calc(var(--fs-cell) * 11); max-width: calc(var(--fs-cell) * 17); line-height: 1.35; }
+.inventory-content th.num, .inventory-content td.num { min-width: 56px; width: 56px; max-width: 56px; font-size: var(--fs-small); }
+.inventory-content td { padding: 9px 7px; min-width: calc(var(--fs-cell) * 11); }
+.inventory-content td input, .inventory-content td select { font-size: var(--fs-cell); min-width: calc(var(--fs-cell) * 10); padding: 12px 10px; }
+.inventory-content td input[type='number'] { min-width: calc(var(--fs-cell) * 7); }
+.inventory-content td.computed { font-size: var(--fs-cell); }
+.inventory-content .icon-btn { font-size: 28px; padding: 4px 10px; }
+
+/* Boutons et messages */
+.inventory-content .add-row { font-size: var(--fs-base); padding: 11px 16px; }
+.inventory-content .primary { font-size: var(--fs-base); padding: 15px 24px; }
+.inventory-content .success, .inventory-content .error { font-size: var(--fs-base); padding: 13px 14px; }
+
+/* Sélecteur de taille de texte */
+.font-size-ctl { display: flex; align-items: center; gap: 6px; }
+.font-size-ctl > span { color: var(--muted); font-size: 12.5px; margin-right: 4px; white-space: nowrap; }
+.font-size-ctl button { width: 38px; height: 38px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 8px; font-weight: 800; cursor: pointer; line-height: 1; font-family: var(--font-dm-sans), 'DM Sans', sans-serif; }
+.font-size-ctl button:hover { border-color: var(--blue); }
+.font-size-ctl button.active { background: var(--blue); border-color: var(--blue); color: #0b1220; }
+.heading-tools { display: flex; flex-direction: column; align-items: flex-end; gap: 12px; }
+@media (max-width: 800px) { .heading-tools { align-items: flex-start; } .page-heading { flex-direction: column; gap: 14px; } }

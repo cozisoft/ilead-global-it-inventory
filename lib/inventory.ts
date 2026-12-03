@@ -20,7 +20,9 @@ export const OPTIONS: Record<number,string[]> = {
 export type ToolRow = { id:string; values:string[] };
 export const monthlyCost = (type:string, amount:string) => {
   const n=Number(amount); if(!amount || !Number.isFinite(n) || n<0) return 0;
-  if(type.toLowerCase().includes('annuel')) return Math.round(n/12*100)/100;
-  if(type.toLowerCase().includes('unique')) return 0;
+  const t=(type||'').toLowerCase();
+  if(t.includes('gratuit')) return 0;
+  if(t.includes('annuel')) return Math.round(n/12*100)/100;
+  if(t.includes('unique')) return 0;
   return n;
 };
