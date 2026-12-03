@@ -24,12 +24,12 @@ const TABS: { id: TabId; label: string }[] = [
 const PAGE = 200;
 
 // ── Petits composants d'affichage ──────────────────────────────────────────
-function Pill({ kind, children }: { kind: 'ok' | 'warn' | 'bad' | 'gray' | 'orange'; children: ReactNode }) {
+function Pill({ kind, children }: { kind: 'ok' | 'warn' | 'bad' | 'gray' | 'blue'; children: ReactNode }) {
   return <span className={`adm-pill ${kind}`}>{children}</span>;
 }
 const Dash = () => <span className="adm-dash">—</span>;
 const signalKind = (s: string) =>
-  s === 'À sécuriser' || s === 'Souhait de retrait' ? 'bad' : s === 'Doublon possible' ? 'orange' : s === 'Coût à confirmer' ? 'warn' : 'gray';
+  s === 'À sécuriser' || s === 'Souhait de retrait' ? 'bad' : s === 'Doublon possible' ? 'blue' : s === 'Coût à confirmer' ? 'warn' : 'gray';
 
 type Column<T> = { label: string; cls?: string; render: (row: T, index: number) => ReactNode };
 function Grid<T>({ columns, rows, rowKey, empty = 'Aucune donnée à afficher.' }: { columns: Column<T>[]; rows: T[]; rowKey: (row: T) => string; empty?: string }) {
@@ -173,8 +173,8 @@ export default function Admin() {
 
   // ── Contenu des onglets ──────────────────────────────────────────────────
   const k = a.kpis;
-  const chartTip = { contentStyle: { background: '#161920', border: '1px solid #2a2f3a', borderRadius: 8, color: '#e8eaee' }, cursor: { fill: '#ffffff10' } };
-  const axis = { stroke: '#2a2f3a', tick: { fill: '#9aa0aa', fontSize: 12 } };
+  const chartTip = { contentStyle: { background: '#121d2d', border: '1px solid #29384d', borderRadius: 8, color: '#edf3fb' }, cursor: { fill: '#ffffff10' } };
+  const axis = { stroke: '#29384d', tick: { fill: '#9aa9bd', fontSize: 12 } };
 
   const synthese = (
     <>
@@ -241,11 +241,11 @@ export default function Admin() {
           {a.departments.length ? (
             <ResponsiveContainer width="100%" height="88%">
               <BarChart data={a.departments}>
-                <CartesianGrid stroke="#2a2f3a" strokeDasharray="3 3" vertical={false} />
+                <CartesianGrid stroke="#29384d" strokeDasharray="3 3" vertical={false} />
                 <XAxis dataKey="name" {...axis} />
                 <YAxis allowDecimals={false} {...axis} />
                 <Tooltip {...chartTip} />
-                <Bar dataKey="lines" name="Outils déclarés" fill="#ea580c" radius={[5, 5, 0, 0]} />
+                <Bar dataKey="lines" name="Outils déclarés" fill="#3978e8" radius={[5, 5, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           ) : <p className="adm-empty">Aucune donnée à afficher.</p>}
@@ -255,11 +255,11 @@ export default function Admin() {
           {a.departments.length ? (
             <ResponsiveContainer width="100%" height="88%">
               <BarChart data={a.departments}>
-                <CartesianGrid stroke="#2a2f3a" strokeDasharray="3 3" vertical={false} />
+                <CartesianGrid stroke="#29384d" strokeDasharray="3 3" vertical={false} />
                 <XAxis dataKey="name" {...axis} />
                 <YAxis {...axis} />
                 <Tooltip {...chartTip} />
-                <Bar dataKey="monthly" name="USD / mois" fill="#94a3b8" radius={[5, 5, 0, 0]} />
+                <Bar dataKey="monthly" name="USD / mois" fill="#79aaff" radius={[5, 5, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           ) : <p className="adm-empty">Aucune donnée à afficher.</p>}
@@ -320,7 +320,7 @@ export default function Admin() {
         { label: 'Déclarations', cls: 'num', render: (c) => c.lines },
         { label: 'Outils distincts', cls: 'num', render: (c) => c.tools },
         { label: 'Coût mensuel déclaré (USD)', cls: 'num', render: (c) => fmtUsd(c.monthly) },
-        { label: 'Signal', render: (c) => (c.signal === '—' ? <Dash /> : <Pill kind="orange">{c.signal}</Pill>) },
+        { label: 'Signal', render: (c) => (c.signal === '—' ? <Dash /> : <Pill kind="blue">{c.signal}</Pill>) },
       ]}
     />
   );
@@ -386,23 +386,27 @@ export default function Admin() {
 
   return (
     <div className="adm-root">
-      <header className="adm-banner">
-        <div className="adm-banner-inner">
-          <a className="adm-logo" href="/"><img src="/ilead-logo.png" alt="iLead Global" /></a>
-          <div className="adm-titles">
-            <div className="adm-eyebrow">IT DEPARTMENT · ANALYSE DE L’INVENTAIRE DES OUTILS</div>
+      <header className="topbar">
+        <a className="brand" href="/"><img src="/ilead-logo.png" alt="iLead Global" /></a>
+        <nav><span className="nav-current">Back-office</span></nav>
+        <span className="top-pill">ESPACE ADMINISTRATEUR</span>
+      </header>
+
+      <div className="adm-shell">
+        <div className="breadcrumb"><a href="/">Accueil</a>　/　Espace administrateur　/　Tableau de bord</div>
+        <div className="page-heading">
+          <div>
+            <div className="eyebrow">IT DEPARTMENT · ILEAD GLOBAL</div>
             <h1>Analyse de l’inventaire des outils</h1>
-            <p>iLead Global · Espace administrateur · Vue consolidée de tous les départements</p>
+            <p>Vue consolidée des déclarations de tous les départements.</p>
           </div>
-          <div className="adm-actions">
+          <div className="adm-heading-actions">
             <button className="adm-btn" onClick={() => session && load(session)} disabled={!session}>↻ Actualiser</button>
             <button className="adm-btn primary" onClick={exportExcel} disabled={!loaded || exporting}>{exporting ? 'Génération…' : '↓ Exporter Excel'}</button>
             <button className="adm-btn" onClick={logout}>Déconnexion</button>
           </div>
         </div>
-      </header>
 
-      <div className="adm-shell">
         {!loaded ? (
           <div className="adm-loading">
             <p>Chargement sécurisé du back-office…</p>

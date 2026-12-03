@@ -1,7 +1,7 @@
-// Export Excel mis en forme, avec la même identité visuelle que la fiche
-// « Synthese_Analyse_Inventaire_iLead_Global.xlsx » :
-// bandeau sombre + filet orange, cartes de chiffres clés, en-têtes sombres
-// soulignés d'orange, lignes zébrées, volets figés et filtres automatiques.
+// Export Excel mis en forme : structure de la fiche
+// « Synthese_Analyse_Inventaire_iLead_Global.xlsx » et thème de l'application
+// (bleu nuit + accent bleu) : bandeau sombre + filet bleu, cartes de chiffres clés, en-têtes sombres
+// soulignés de bleu, lignes zébrées, volets figés et filtres automatiques.
 import ExcelJS from 'exceljs';
 import { LOGO_PNG_BASE64 } from './logoBase64';
 import { QUESTIONS } from './inventory';
@@ -23,18 +23,20 @@ type Opts = {
 
 // ── Palette (identique à la fiche de synthèse) ─────────────────────────────
 const C = {
-  dark: 'FF111318',
-  slate: 'FF2A2E37',
-  slateLight: 'FF4B5563',
-  orange: 'FFEA580C',
-  orangeDark: 'FFC2410C',
+  dark: 'FF0B1220', // fond de l'application (bandeau)
+  head: 'FF1A293D', // en-têtes de tableaux (th)
+  slate: 'FF1C3454',
+  slateLight: 'FF2F4A70',
+  accent: 'FF3479E8', // bleu d'accent de l'application
+  accentDark: 'FF2468D3',
+  accentLight: 'FF79AAFF', // bleu clair sur fond sombre
   white: 'FFFFFFFF',
   gray: 'FF6B7280',
-  grayLight: 'FF9AA0AA',
-  text: 'FF374151',
-  line: 'FFE4E7EC',
-  zebra: 'FFF9FAFB',
-  kpi: 'FFF6F6F7',
+  grayLight: 'FF9AA9BD',
+  text: 'FF1F2A3A',
+  line: 'FFD9E2EE',
+  zebra: 'FFF5F8FC',
+  kpi: 'FFEDF3FB',
   warnBg: 'FFFFF7ED',
   warnText: 'FF9A3412',
   okBg: 'FFDCFAE6',
@@ -81,14 +83,14 @@ function newSheet(wb: ExcelJS.Workbook, name: string, tab: string, freeze?: { x:
   return ws;
 }
 
-/** Bandeau sombre (lignes 1 à 5) + filet orange (ligne 6), avec logo, surtitre, titre et sous-titre. */
+/** Bandeau sombre (lignes 1 à 5) + filet bleu (ligne 6), avec logo, surtitre, titre et sous-titre. */
 function banner(wb: ExcelJS.Workbook, ws: Ws, cols: number, textCol: number, title: string, subtitle: string) {
   [18, 22, 40, 24, 24, 4].forEach((h, i) => { ws.getRow(i + 1).height = h; });
   for (let c = 1; c <= cols; c++) {
     for (let r = 1; r <= 5; r++) ws.getCell(r, c).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: C.dark } };
-    ws.getCell(6, c).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: C.orange } };
+    ws.getCell(6, c).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: C.accent } };
   }
-  put(ws, 2, textCol, "IT DEPARTMENT  ·  ANALYSE DE L'INVENTAIRE DES OUTILS", { size: 10, bold: true, color: C.orange, fill: C.dark });
+  put(ws, 2, textCol, "IT DEPARTMENT  ·  ANALYSE DE L'INVENTAIRE DES OUTILS", { size: 10, bold: true, color: C.accentLight, fill: C.dark });
   put(ws, 3, textCol, title, { size: 25, bold: true, color: C.white, fill: C.dark });
   put(ws, 4, textCol, subtitle, { size: 11.5, color: C.grayLight, fill: C.dark });
   const logo = wb.addImage({ base64: `data:image/png;base64,${LOGO_PNG_BASE64}`, extension: 'png' });
@@ -97,14 +99,14 @@ function banner(wb: ExcelJS.Workbook, ws: Ws, cols: number, textCol: number, tit
 
 function sectionTitle(ws: Ws, r: number, c1: number, c2: number, text: string) {
   ws.getRow(r).height = 30;
-  for (let c = c1; c <= c2; c++) applyStyle(ws.getCell(r, c), { size: 13.5, bold: true, color: C.dark, bottom: ['medium', C.orange] });
+  for (let c = c1; c <= c2; c++) applyStyle(ws.getCell(r, c), { size: 13.5, bold: true, color: C.dark, bottom: ['medium', C.accent] });
   ws.getCell(r, c1).value = text;
 }
 
 function headerRow(ws: Ws, r: number, c: number, labels: string[], height = 66, fills: Record<number, string> = {}) {
   ws.getRow(r).height = height;
   labels.forEach((label, i) => {
-    put(ws, r, c + i, label, { size: 11.5, bold: true, color: C.white, fill: fills[i] ?? C.dark, h: 'center', wrap: true, bottom: ['thick', C.orange] });
+    put(ws, r, c + i, label, { size: 11.5, bold: true, color: C.white, fill: fills[i] ?? C.head, h: 'center', wrap: true, bottom: ['thick', C.accent] });
   });
 }
 
@@ -112,7 +114,7 @@ const zebra = (i: number) => (i % 2 === 1 ? C.zebra : C.white);
 const line = (extra: Opts = {}, i = 0): Opts => ({ size: 12.5, color: C.text, fill: zebra(i), bottom: ['thin', C.line], ...extra });
 
 function flagOpts(value: string, danger: 'Oui' | 'Non' | 'none', i: number): Opts {
-  // danger = valeur qui doit attirer l'attention (orange) ; l'autre valeur est en vert.
+  // danger = valeur qui doit attirer l'attention (ambre) ; l'autre valeur est en vert.
   if (danger === 'none' || (value !== 'Oui' && value !== 'Non')) return line({ h: 'center' }, i);
   const warn = value === danger;
   return line({ h: 'center', bold: true, fill: warn ? C.amberBg : C.okBg, color: warn ? C.amberText : C.okText }, i);
@@ -122,7 +124,7 @@ const yn = (b: boolean) => (b ? 'Oui' : '—');
 
 // ── Onglet « Guide » ───────────────────────────────────────────────────────
 function guideSheet(wb: ExcelJS.Workbook, filters: { department: string; country: string }) {
-  const ws = newSheet(wb, 'Guide', C.orange);
+  const ws = newSheet(wb, 'Guide', C.accent);
   setWidths(ws, [30, 120]);
   banner(wb, ws, 2, 2, "Analyse de l'inventaire des outils", 'iLead Global  ·  Fichier de synthèse réservé à l’équipe IT');
 
@@ -131,7 +133,7 @@ function guideSheet(wb: ExcelJS.Workbook, filters: { department: string; country
   const row = (label: string, text: string, warn = false) => {
     const h = Math.max(30, Math.ceil(text.length / 105) * 19 + 12);
     ws.getRow(r).height = h;
-    put(ws, r, 1, label, { size: 12.5, bold: true, color: C.orangeDark, fill: warn ? C.warnBg : undefined, v: 'top' });
+    put(ws, r, 1, label, { size: 12.5, bold: true, color: C.accentDark, fill: warn ? C.warnBg : undefined, v: 'top' });
     put(ws, r, 2, text, { size: 12.5, bold: warn, color: warn ? C.warnText : C.text, fill: warn ? C.warnBg : undefined, wrap: true, v: 'top' });
     r++;
   };
@@ -157,7 +159,7 @@ function guideSheet(wb: ExcelJS.Workbook, filters: { department: string; country
 
 // ── Onglet « Synthèse » ────────────────────────────────────────────────────
 function synthSheet(wb: ExcelJS.Workbook, a: Analysis, filters: { department: string; country: string }) {
-  const ws = newSheet(wb, 'Synthèse', C.orange);
+  const ws = newSheet(wb, 'Synthèse', C.accent);
   setWidths(ws, [4, ...Array(12).fill(15), 4]);
   banner(wb, ws, 14, 4, "Synthèse de l'analyse", "Chiffres clés calculés à partir des inventaires déclarés dans l'application");
 
@@ -188,7 +190,7 @@ function synthSheet(wb: ExcelJS.Workbook, a: Analysis, filters: { department: st
 
   sectionTitle(ws, 22, 2, 13, 'LES QUESTIONS CLÉS');
   ws.getRow(23).height = 28;
-  const qh: Opts = { size: 11.5, bold: true, color: C.white, fill: C.dark, h: 'center', bottom: ['thick', C.orange] };
+  const qh: Opts = { size: 11.5, bold: true, color: C.white, fill: C.head, h: 'center', bottom: ['thick', C.accent] };
   put(ws, 23, 2, 'Question', qh, 23, 8);
   put(ws, 23, 9, 'Réponse', qh, 23, 10);
   put(ws, 23, 11, 'Où voir le détail', qh, 23, 13);
@@ -196,7 +198,7 @@ function synthSheet(wb: ExcelJS.Workbook, a: Analysis, filters: { department: st
     const r = 24 + i;
     ws.getRow(r).height = 30;
     put(ws, r, 2, q.q, line({}, i), r, 8);
-    put(ws, r, 9, q.a, line({ size: 13, bold: true, color: C.orangeDark, h: 'center' }, i), r, 10);
+    put(ws, r, 9, q.a, line({ size: 13, bold: true, color: C.accentDark, h: 'center' }, i), r, 10);
     put(ws, r, 11, q.where, line({ size: 11, color: C.gray }, i), r, 13);
   });
   ws.getRow(31).height = 10; ws.getRow(32).height = 10;
@@ -254,7 +256,7 @@ function toolsSheet(wb: ExcelJS.Workbook, a: Analysis) {
       [t.remove, line({ h: 'center', numFmt: COUNT }, i)],
       [t.discuss, line({ h: 'center', numFmt: COUNT }, i)],
       [t.sameCategory, line({ h: 'center', numFmt: COUNT }, i)],
-      [sig || '—', line({ size: 12, color: t.signals.length ? C.orangeDark : C.gray, bold: t.signals.length > 0, wrap: true }, i)],
+      [sig || '—', line({ size: 12, color: t.signals.length ? C.accentDark : C.gray, bold: t.signals.length > 0, wrap: true }, i)],
     ];
     cells.forEach(([v, o], c) => put(ws, r, c + 1, v, o));
   });
@@ -317,7 +319,7 @@ function categorySheet(wb: ExcelJS.Workbook, a: Analysis) {
 
 // ── Onglet « Données » ─────────────────────────────────────────────────────
 function dataSheet(wb: ExcelJS.Workbook, a: Analysis) {
-  const ws = newSheet(wb, 'Données', C.orange, { x: 3, y: 8 });
+  const ws = newSheet(wb, 'Données', C.accent, { x: 3, y: 8 });
   const ident = ['Pays / bureau', 'Département', 'Responsable', 'Fonction', 'Date inventaire', 'N° outil'];
   const answers = QUESTIONS.map((q, i) => `${i + 1}. ${q}`);
   const calc = ['Coût par mois (USD)'];
@@ -328,7 +330,7 @@ function dataSheet(wb: ExcelJS.Workbook, a: Analysis) {
   const grp = (c1: number, c2: number, text: string, fill: string) =>
     put(ws, 7, c1, text, { size: 10, bold: true, color: C.white, fill, h: 'left' }, 7, c2);
   grp(1, ident.length, 'IDENTIFICATION', C.slate);
-  grp(ident.length + 1, ident.length + answers.length, 'RÉPONSES DU FORMULAIRE', C.orangeDark);
+  grp(ident.length + 1, ident.length + answers.length, 'RÉPONSES DU FORMULAIRE', C.accentDark);
   grp(labels.length, labels.length, 'CALCUL', C.gray);
   headerRow(ws, 8, 1, labels, 66, { [labels.length - 1]: C.slateLight });
 
