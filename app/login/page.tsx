@@ -2,10 +2,10 @@
 import Image from 'next/image';
 import { useRef, useState } from 'react';
 import { Turnstile, type TurnstileInstance } from '@marsidev/react-turnstile';
-
-const SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
+import { useSiteKey } from '@/lib/useSiteKey';
 
 export default function Login() {
+  const { loading: keyLoading, siteKey: SITE_KEY } = useSiteKey();
   const [name, setName] = useState('');
   const [department, setDepartment] = useState('');
   const [country, setCountry] = useState('');
@@ -62,8 +62,9 @@ export default function Login() {
             <Turnstile ref={tsRef} siteKey={SITE_KEY} options={{ theme: 'dark' }} onSuccess={setCaptcha} onExpire={() => setCaptcha('')} onError={() => setCaptcha('')} />
           </div>
         )}
+        {!keyLoading && !SITE_KEY && <div className="error" role="alert">Le CAPTCHA n’est pas configuré sur ce déploiement (clé publique Turnstile absente).</div>}
         {error && <div className="error" role="alert">{error}</div>}
-        <button className="primary auth-submit" onClick={enter} disabled={busy || (!!SITE_KEY && !captcha)}>
+        <button className="primary auth-submit" onClick={enter} disabled={busy || keyLoading || (!!SITE_KEY && !captcha)}>
           {busy ? 'Vérification…' : <>Commencer <span>→</span></>}
         </button>
         <small>Vos informations seront associées à la déclaration de votre département.</small>
