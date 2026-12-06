@@ -16,3 +16,8 @@
 
 ## Technique
 - Dépendance `exceljs` ajoutée, `xlsx` retirée. Lancer `npm install` après mise à jour.
+
+## CAPTCHA (Cloudflare Turnstile)
+- Nouvelle vérification serveur partagée (`lib/turnstile.ts`) : clé secrète nettoyée, code d'erreur réel de Cloudflare journalisé (Vercel > Logs), un nouvel essai automatique en cas de panne passagère, messages d'erreur précis (jeton expiré ou déjà utilisé, clé secrète invalide, Cloudflare injoignable).
+- `/api/captcha-config?check=1` : diagnostic (clé secrète valide ?, deux clés publiques en conflit ?). La variable `NEXT_PUBLIC_TURNSTILE_SITE_KEY` est maintenant prioritaire.
+- Page de connexion : le widget est relancé au retour avec « Précédent » et affiche le code d'erreur Cloudflare s'il échoue.

@@ -1,6 +1,6 @@
 'use client';
 import Image from 'next/image';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Turnstile, type TurnstileInstance } from '@marsidev/react-turnstile';
 import { useSiteKey } from '@/lib/useSiteKey';
 import { COUNTRIES, DEPARTMENTS, isCountry, isDepartment } from '@/lib/lists';
@@ -16,6 +16,16 @@ export default function Login() {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const tsRef = useRef<TurnstileInstance>(null);
+
+  // Retour sur la page avec le bouton « Précédent » : le navigateur peut restaurer un ancien jeton
+  // déjà consommé. On repart d'une vérification neuve pour éviter l'erreur « déjà utilisé ».
+  useEffect(() => {
+    const onShow = (e: PageTransitionEvent) => {
+      if (e.persisted) { setCaptcha(''); tsRef.current?.reset(); }
+    };
+    window.addEventListener('pageshow', onShow);
+    return () => window.removeEventListener('pageshow', onShow);
+  }, []);
 
   async function enter() {
     setError('');
@@ -75,7 +85,7 @@ export default function Login() {
         <label>Fonction / Poste<input value={position} onChange={e => setPosition(e.target.value)} placeholder="Votre fonction" maxLength={120} /></label>
         {SITE_KEY && (
           <div className="captcha-box">
-            <Turnstile ref={tsRef} siteKey={SITE_KEY} options={{ theme: 'dark' }} onSuccess={setCaptcha} onExpire={() => setCaptcha('')} onError={() => setCaptcha('')} />
+            <Turnstile ref={tsRef} siteKey={SITE_KEY} options={{ theme: 'dark' }} onSuccess={(t) => { setCaptcha(t); setError(''); }} onExpire={() => setCaptcha('')} onError={(code) => { setCaptcha(''); setError(`Le widget Cloudflare a signalé une erreur (code ${code}). Rechargez la page ; si elle persiste, vérifiez les domaines autorisés du widget dans Cloudflare.`); }} />
           </div>
         )}
         {!keyLoading && !SITE_KEY && <div className="error" role="alert">Le CAPTCHA n’est pas configuré sur ce déploiement (clé publique Turnstile absente).</div>}
