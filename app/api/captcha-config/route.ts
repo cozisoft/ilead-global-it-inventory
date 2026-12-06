@@ -8,9 +8,12 @@ export const dynamic = 'force-dynamic';
 //   /api/captcha-config?check=1  -> teste en plus la clé secrète auprès de Cloudflare
 export async function GET(req: Request) {
   // La variable NEXT_PUBLIC_… est celle documentée dans le README : elle est prioritaire.
+  // Lecture dynamique (process.env[nom]) : Next.js ne la fige donc PAS à la compilation, la clé
+  // publique vient du même environnement d'exécution que la clé secrète.
+  const read = (name: string) => (process.env[name] ?? '').trim();
   const candidates = [
-    { name: 'NEXT_PUBLIC_TURNSTILE_SITE_KEY', value: (process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? '').trim() },
-    { name: 'TURNSTILE_SITE_KEY', value: (process.env.TURNSTILE_SITE_KEY ?? '').trim() },
+    { name: 'NEXT_PUBLIC_TURNSTILE_SITE_KEY', value: read('NEXT_PUBLIC_TURNSTILE_SITE_KEY') },
+    { name: 'TURNSTILE_SITE_KEY', value: read('TURNSTILE_SITE_KEY') },
   ].filter((c) => c.value);
   const chosen = candidates[0] ?? null;
   const rawSecret = process.env.TURNSTILE_SECRET_KEY ?? '';

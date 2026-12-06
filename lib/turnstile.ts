@@ -54,17 +54,19 @@ export async function verifyTurnstile(token: string | undefined, ip?: string | n
 }
 
 export function turnstileMessage(r: TurnstileResult): string {
+  // Le code Cloudflare (sans danger, ce n'est pas un secret) est ajouté pour faciliter le diagnostic.
+  const code = r.codes.length ? ` [code Cloudflare : ${r.codes.join(', ')}]` : '';
   switch (r.status) {
     case 'expired':
-      return 'La vérification anti-robot a expiré ou a déjà été utilisée. Elle vient d’être relancée : attendez qu’elle se valide puis réessayez.';
+      return `La vérification anti-robot a expiré ou a déjà été utilisée. Elle vient d’être relancée : attendez qu’elle se valide puis réessayez.${code}`;
     case 'config':
-      return 'Le CAPTCHA est mal configuré sur le serveur (clé secrète manquante ou invalide). Prévenez l’administrateur.';
+      return `Le CAPTCHA est mal configuré : la clé secrète est absente, invalide, ou ne correspond pas à la clé publique du widget. Prévenez l’administrateur.${code}`;
     case 'unreachable':
-      return 'Le service de vérification Cloudflare est injoignable pour le moment. Réessayez dans un instant.';
+      return `Le service de vérification Cloudflare est injoignable pour le moment. Réessayez dans un instant.${code}`;
     case 'missing-token':
       return 'Veuillez valider la vérification anti-robot.';
     default:
-      return 'Vérification anti-robot refusée. Veuillez réessayer.';
+      return `Vérification anti-robot refusée. Veuillez réessayer.${code}`;
   }
 }
 
