@@ -5,7 +5,7 @@ export const dynamic = 'force-dynamic';
 
 // Clé publique du widget + diagnostic de configuration.
 //   /api/captcha-config          -> clé publique et état des variables d'environnement
-//   /api/captcha-config?check=1  -> teste en plus la clé secrète auprès de Cloudflare
+//   /api/captcha-config?check=1  -> test partiel de la clé secrète (voir le commentaire plus bas)
 export async function GET(req: Request) {
   // La variable NEXT_PUBLIC_… est celle documentée dans le README : elle est prioritaire.
   // Lecture dynamique (process.env[nom]) : Next.js ne la fige donc PAS à la compilation, la clé
@@ -28,9 +28,11 @@ export async function GET(req: Request) {
   };
 
   if (new URL(req.url).searchParams.get('check') === '1') {
-    // Avec un faux jeton : une clé secrète valide répond « invalid-input-response »,
-    // une clé secrète fausse répond « invalid-input-secret ».
-    let secretCheck: 'valid' | 'invalid' | 'missing' | 'unknown' = 'unknown';
+    // Test avec un faux jeton. Limite importante : Cloudflare peut examiner le jeton avant la clé,
+    // donc ce test ne peut PAS prouver qu'une clé secrète est bonne. Il ne détecte qu'une clé
+    // manifestement refusée. Le vrai test est une connexion réelle sur /login : le message d'erreur
+    // affiche le code Cloudflare (invalid-input-secret = clé secrète qui ne correspond pas au widget).
+    let secretCheck: 'missing' | 'rejected' | 'inconclusive' = 'inconclusive';
     const secret = turnstileSecret();
     if (!secret) secretCheck = 'missing';
     else {
@@ -42,10 +44,9 @@ export async function GET(req: Request) {
           signal: AbortSignal.timeout(8000),
         });
         const j = (await r.json()) as { 'error-codes'?: string[] };
-        const status = classify(Array.isArray(j['error-codes']) ? j['error-codes'] : []);
-        secretCheck = status === 'config' ? 'invalid' : status === 'expired' ? 'valid' : 'unknown';
+        secretCheck = classify(Array.isArray(j['error-codes']) ? j['error-codes'] : []) === 'config' ? 'rejected' : 'inconclusive';
       } catch {
-        secretCheck = 'unknown';
+        secretCheck = 'inconclusive';
       }
     }
     body.secretCheck = secretCheck;
