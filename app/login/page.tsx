@@ -3,13 +3,14 @@ import Image from 'next/image';
 import { useEffect, useRef, useState } from 'react';
 import { Turnstile, type TurnstileInstance } from '@marsidev/react-turnstile';
 import { useSiteKey } from '@/lib/useSiteKey';
-import { COUNTRIES, DEPARTMENTS, isCountry, isDepartment } from '@/lib/lists';
+import { COUNTRIES, DEPARTMENTS, OTHER_DEPARTMENT, isCountry, isDepartment, normalizeDepartment } from '@/lib/lists';
 import './login.css';
 
 export default function Login() {
   const { loading: keyLoading, siteKey: SITE_KEY } = useSiteKey();
   const [name, setName] = useState('');
   const [department, setDepartment] = useState('');
+  const [otherDepartment, setOtherDepartment] = useState('');
   const [country, setCountry] = useState('');
   const [position, setPosition] = useState('');
   const [captcha, setCaptcha] = useState('');
@@ -29,13 +30,13 @@ export default function Login() {
 
   async function enter() {
     setError('');
-    const profile = { name: name.trim(), department: department.trim(), country: country.trim(), position: position.trim() };
+    const profile = { name: name.trim(), department: normalizeDepartment(department === OTHER_DEPARTMENT ? otherDepartment : department), country: country.trim(), position: position.trim() };
     if (profile.name.length < 2 || profile.position.length < 2) {
       setError('Veuillez renseigner votre nom et votre fonction (2 caractères minimum chacun).');
       return;
     }
     if (!isDepartment(profile.department) || !isCountry(profile.country)) {
-      setError('Veuillez sélectionner votre département et votre pays dans les listes.');
+      setError('Veuillez choisir ou saisir votre département (2 caractères minimum) et sélectionner votre pays.');
       return;
     }
     if (SITE_KEY && !captcha) {
@@ -74,8 +75,12 @@ export default function Login() {
           <select value={department} onChange={e => setDepartment(e.target.value)} className={department ? '' : 'placeholder'} required>
             <option value="">Sélectionnez votre département</option>
             {DEPARTMENTS.map(d => <option key={d} value={d}>{d}</option>)}
+            <option value={OTHER_DEPARTMENT}>Autre (à préciser)</option>
           </select>
         </label>
+        {department === OTHER_DEPARTMENT && (
+          <label>Nom de votre département<input value={otherDepartment} onChange={e => setOtherDepartment(e.target.value)} placeholder="Saisissez le nom de votre département" maxLength={100} autoFocus /></label>
+        )}
         <label>Pays
           <select value={country} onChange={e => setCountry(e.target.value)} className={country ? '' : 'placeholder'} autoComplete="country-name" required>
             <option value="">Sélectionnez votre pays</option>

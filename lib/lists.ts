@@ -5,10 +5,27 @@
 export const DEPARTMENTS = [
   'Ressources humaines',
   'Finance',
+  'Comptabilité',
+  'Administration',
+  'Direction générale',
+  'IT',
   'Marketing',
   'Communication',
-  'IT',
+  'Commercial / Ventes',
+  'Service client',
   'Opérations',
+  'Logistique',
+  'Achats / Approvisionnement',
+  'Juridique',
+  'Audit et conformité',
+  'Qualité',
+  'Projets',
+  'Programmes',
+  'Suivi et évaluation',
+  'Recherche et développement',
+  'Formation',
+  'Partenariats',
+  'Sécurité',
 ] as const;
 
 export const COUNTRIES = [
@@ -53,8 +70,15 @@ export const COUNTRIES = [
   'Venezuela', 'Viêt Nam', 'Yémen', 'Zambie', 'Zimbabwe',
 ] as const;
 
-export type Department = (typeof DEPARTMENTS)[number];
 export type Country = (typeof COUNTRIES)[number];
 
-export const isDepartment = (v: string): v is Department => (DEPARTMENTS as readonly string[]).includes(v);
+// Un département peut venir de la liste ou être saisi librement (option « Autre »).
+export const OTHER_DEPARTMENT = '__autre__';
+export const normalizeDepartment = (v: string) => {
+  const clean = v.trim().replace(/\s+/g, ' ');
+  // Évite les doublons dans les statistiques : « finance » devient « Finance ».
+  return DEPARTMENTS.find(d => d.toLocaleLowerCase('fr') === clean.toLocaleLowerCase('fr')) ?? clean;
+};
+export const isDepartment = (v: unknown): v is string =>
+  typeof v === 'string' && v !== OTHER_DEPARTMENT && v.trim().length >= 2 && v.trim().length <= 100;
 export const isCountry = (v: string): v is Country => (COUNTRIES as readonly string[]).includes(v);
